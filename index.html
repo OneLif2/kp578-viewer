@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#14191f">
 <meta name="color-scheme" content="dark">
 <meta name="referrer" content="no-referrer">
-<title>NOSERU · KP578 V05 — 3D 變形與尺寸核對</title>
+<title>NOSERU · KP578 V05 — Bike Mode、變形與虛擬卡尺</title>
 <meta name="description" content="從各角度拆看黃色 KP578。用手指旋轉模型，逐步檢視升降導槽、連桿、車體及伸臂的變形順序。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%20class%3D%22mark%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cg%20fill%3D%22%23ffca3e%22%3E%3Ccircle%20cx%3D%2225%22%20cy%3D%225%22%20r%3D%224%22%2F%3E%3Crect%20x%3D%2223%22%20y%3D%226%22%20width%3D%224%22%20height%3D%229%22%2F%3E%3Cpath%20d%3D%22M7%2027C7%207%2040%203%2041%2027Q24%2030%207%2027M4%2029Q24%2033.5%2044%2029L46%2034Q43%2044%2030%2044H18Q5%2044%202%2034Z%22%2F%3E%3C%2Fg%3E%3Cg%20fill%3D%22%23161a1f%22%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%2222%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2222%22%20r%3D%222.2%22%2F%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2238%22%20r%3D%223.5%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <style>*{box-sizing:border-box} [hidden]{display:none!important}
@@ -265,7 +265,26 @@ nav{grid-area:1/2;width:auto}nav button{padding:0 13px;height:42px;font-size:13p
  #gauge{bottom:7px;font-size:11px}
  #gauge button{height:25px}
 }
-</style>
+#checks #openJaw{color:#ffda76;border-left-color:#354450;border-radius:3px 7px 7px 3px}
+ #checks #openJaw:hover{background:#45391f}
+ #jawPanel{box-sizing:border-box;padding:0;max-height:94dvh;width:min(935px,96vw);border-radius:16px;overflow:hidden}
+ #jawPanel[open]{display:flex;flex-direction:column}
+ #jawPanel .title{display:flex;flex:none;align-items:center;padding:8px 14px 8px 20px;border-bottom:1px solid #384858;background:#121b24;gap:10px}
+ #jawPanel h2{font-size:16px;margin:0;line-height:1.27}
+ #jawPanel .title button{width:34px;height:34px}
+ #jawPanel .title #goProfile{margin-left:auto;width:auto;color:#ffdb73;font-size:13px;padding:0 10px;border:1px solid #394857}
+ #jawStage{display:block;overflow:auto;overscroll-behavior:contain}
+ #jawPanel .dialogClose{font-size:23px}
+ #jawPanel #goProfile:hover{border-color:#efbe55}
+ @container (max-width:980px){#checks button{padding-inline:8px}}
+ @container (max-width:374px){#checks button{font-size:11.5px;padding-inline:6px}}
+ @media(max-width:520px){
+   #jawPanel .title{padding:6px 7px 6px 13px;gap:4px}#jawPanel h2{font-size:15px}
+   #jawPanel .title #goProfile{font-size:12px;padding:0 7px}
+ }
+ @media(max-height:520px) and (orientation:landscape){#checks button{padding-inline:6px}#jawPanel .title{padding-block:4px}}
+ #stage[data-starting] #scene,#stage[data-starting] #leaders{visibility:hidden}
+ </style>
 </head>
 <body>
 <div id="app">
@@ -299,7 +318,8 @@ nav{grid-area:1/2;width:auto}nav button{padding:0 13px;height:42px;font-size:13p
   <div id="checks" role="group" aria-label="整機局部核對" hidden>
     <button data-fit="body" title="完整組裝">全車</button>
     <button data-fit="shell" title="A1、A10 與 A13 共用球面">A13 球面</button>
-    <button data-fit="head" title="A3、A5 底口與 C7 底盤">頭殼底口</button>
+    <button data-fit="head" title="A3、A5 底口與 C7 底板">頭殼底口</button>
+    <button id="openJaw" title="虛擬卡尺 · 旋轉量度方向" aria-haspopup="dialog" aria-controls="jawPanel">卡尺</button>
   </div>
   <svg id="leaders" aria-hidden="true"></svg><div id="pins"></div>
   <div id="vtools">
@@ -367,6 +387,70 @@ nav{grid-area:1/2;width:auto}nav button{padding:0 13px;height:42px;font-size:13p
 </aside>
 </main>
 </div>
+<template id="jawHTML"><style>
+*{box-sizing:border-box}:host{display:block;margin:0;background:#111922;color:#f0f5fa;font-family:system-ui,'Microsoft JhengHei',sans-serif;line-height:1.56;--teal:#67eed8;--orange:#ffb16f;--lit:var(--teal);--quiet:#b1c0cd}
+:host([data-mode="C7"]){--lit:var(--orange)}main{width:min(1020px,94%);margin:0 auto;padding:22px 0}header,footer,nav,.line{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+h1{font-size:23px;letter-spacing:.04em;margin:3px 0}a{color:#c8dae7;text-underline-offset:4px}a:hover{color:white}header p{color:#ffcd44;font:bold 13px/1.4 Consolas, "Segoe UI", monospace;letter-spacing:.07em;margin:0}
+section{display:grid;grid-template-columns:1.32fr 1fr;border:1px solid #354455;border-radius:20px;overflow:hidden;margin:16px 0;background:#192531}
+article{padding:25px 26px;border-left:1px solid #354455}figure{margin:0;align-self:center}svg{width:100%;display:block;user-select:none}
+line,path{vector-effect:non-scaling-stroke}svg text{fill:#a5b7c8;font-size:13px;text-anchor:middle;letter-spacing:.05em}
+.controls{display:flex;gap:6px}button{border:1px solid #405469;border-radius:9px;padding:9px 6px;background:transparent;color:#d7e2ee;flex:1;cursor:pointer;font:inherit;font-size:14px;min-height:40px}
+button:hover{background:#2b3c4e}button[aria-pressed=true]{background:var(--lit);color:#101c26;font-weight:700;border-color:transparent}
+button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#meter{font:bold clamp(32px,4.7vw,52px) Consolas, "Segoe UI", monospace;letter-spacing:-.045em;color:var(--lit)}.line{gap:6px}
+#meter small{font-size:17px;letter-spacing:normal}p{margin:8px 0}small,footer,nav,.sub{font-size:13px;color:var(--quiet)}.sub{margin-top:20px}label{font-size:14px}
+output{color:var(--lit);font-weight:700}input{display:block;accent-color:var(--lit);width:100%;cursor:ew-resize;margin:7px 0;min-height:28px}#note{font-size:14px;margin-bottom:16px;min-height:3.4em}
+aside{border-top:1px solid #405265;font-size:14px;margin-top:22px;padding-top:10px;color:#c2d2df}aside b{color:white}footer{align-items:start}footer p{margin:0}
+@media(max-width:770px){section{grid-template-columns:1fr}article{border:0;border-top:1px solid #374656;padding:16px 18px}figure{width:min(97%,390px);margin:auto}main{max-width:530px;padding:12px 0}h1{font-size:20px}section{margin:10px 0}.sub{margin-top:12px}#note{min-height:0}aside{margin-top:12px}nav{gap:12px}header{gap:4px 14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+ :host{background:#192531;line-height:1.45}
+ button{color:#d3e2ee;font:600 13px -apple-system,BlinkMacSystemFont,"Microsoft JhengHei",sans-serif}
+ section{border:0;border-radius:0;margin:0;grid-template-columns:1.12fr 1fr}
+ article{padding:18px 20px 15px}#meter{font-size:39px}aside{margin-top:15px}#note{min-height:3em;margin-bottom:8px}
+ .sub{margin-top:12px}aside,aside p{font-size:13px}figure{max-height:100%;width:100%}
+ input{touch-action:pan-y}
+ @media(max-width:740px) and (orientation:portrait){
+   section{display:flex;flex-direction:column}figure{width:min(94%,36vh,365px)}article{width:100%;border-left:none;padding:10px 15px 16px}
+   button{min-height:38px;padding:6px 3px}#meter{font-size:31px}.sub{margin-top:8px;margin-bottom:0}
+   #note{margin-top:5px;min-height:0;font-size:13px}aside{margin-top:12px;padding-top:4px}aside p{font-size:12.5px}
+ }
+ @media(max-width:860px) and (orientation:landscape){
+  section{grid-template-columns:43% 57%;display:grid}
+  figure{align-self:start;position:sticky;top:0}article{padding:9px 10px}#meter{font-size:27px}
+  #note{font-size:12px;min-height:0}button{min-height:32px;padding:5px 2px;font-size:12px}
+  .sub{margin:7px 0 0}input{margin:0}small,label{font-size:12px}aside{margin-top:10px}
+ }
+ </style><section><figure><svg viewBox="0 0 440 400" role="img" aria-labelledby="diag-title desc">
+<title id="diag-title">虛擬卡尺，由下向上看頭部</title><desc id="desc">兩條平行線代表卡尺量爪，亮點是接觸位置。轉動角度可對比完整邊緣與兩側缺口。</desc>
+<defs><pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse" x="10" y="4"><circle cx="2" cy="2" r=".85" fill="#344758"/></pattern></defs>
+<rect x="6" y="6" rx="15" width="428" height="388" fill="url(#dots)"/>
+<text x="220" y="26" style="font-weight:600">仰視・平行外跨</text>
+<g transform="translate(220 200)">
+ <circle id="guide" r="132.225" stroke="#7a8b9f" stroke-dasharray="2 4" fill="none"/>
+ <path d="M-165 0H165M0 -163V163" stroke="#425465" stroke-dasharray="4 6"/>
+ <g id="part" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
+  <path id="A3" stroke="#67eed8"/><path id="A5" stroke="#67eed8"/><path id="C7" stroke="#ffb16f"/>
+ </g>
+ <g id="words"></g>
+ <g id="jaws"></g>
+ <path stroke="#eef4fa" stroke-width="1.5" d="M-6 0H6M0 -6V6"/>
+</g>
+<text x="220" y="381" id="caption"></text></svg></figure>
+<article>
+<div class="controls"><button id="rim" aria-pressed="true">A3＋A5 頭殼</button><button id="base" aria-pressed="false">C7 底板</button></div>
+<p class="sub">模型外跨　/　卡尺模擬</p><div class="line"><div id="meter" aria-live="polite"><span id="w">30.75</span> <small>mm</small></div><small id="nom">實測 Ø30.75 mm</small></div>
+<p id="note"></p>
+<div class="line"><label for="ang">卡尺方向（前後為 0°）</label><output for="ang" id="val">0°</output></div>
+<input type="range" id="ang" min="-90" max="90" step=".1" value="0">
+<div class="controls"><button data-a="0">前後 0°</button><button data-a="45">斜向 45°</button><button data-a="90">左右 90°</button></div>
+<aside><p>同心時，C7 比頭殼<strong>每邊多出 0.115 mm</strong>，即 (30.98 − 30.75) ÷ 2。這是半徑差，不是上下間隙。</p>
+<p>青色為 A3、A5 下緣；橙色為 C7 外圈。兩者位於不同高度，切換零件可分開檢查。圖上亮點為卡尺接觸處。</p></aside>
+</article></section></template>
+<dialog id="jawPanel" aria-labelledby="jawTitle">
+ <div class="title"><h2 id="jawTitle">頭部虛擬卡尺</h2><button id="goProfile" type="button">查看 3D 零件</button><button class="dialogClose" type="button" aria-label="關閉卡尺">×</button></div>
+ <div id="jawStage"></div>
+</dialog>
 <dialog id="guide">
   <div class="title"><h2>檢視方式</h2><button class="dialogClose" aria-label="關閉說明"><svg class="ico i-close" width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
   <dl>
@@ -374,7 +458,7 @@ nav{grid-area:1/2;width:auto}nav button{padding:0 13px;height:42px;font-size:13p
     <dt>看清升降位置</dt><dd>在升降特寫點「行程線」，黃線會跟著 B8 顯示相對起點的位移。在內構或整機點「透視升降」，可透過外殼看見彩色機構。點選模型上的零件或清單，可突出該件，再按「單獨看」放大細看。</dd>
     <dt>回放變形</dt><dd>拖動時間軸，或點節點跳到該步。空白鍵播放或暫停，← → 微調，Home / End 跳到兩端，R 還原視角，Esc 取消選擇。</dd>
     <dt>核對 A13</dt><dd>在「整機」選「A13 球面」。青線是固定的 R30 母球參考線。讀數是 A13 外頂點超出母球的最大徑向距離，不包括燈座與透鏡。按「初升」看前甲仍入槽的位置。之後 A13 會隨手腕離槽，讀數不再代表收合誤差。</dd>
-    <dt>核對兩個直徑</dt><dd>選「頭殼底口」。青線沿 A3＋A5 完整底緣，橙線沿 C7 外圓。點下方尺寸可單看該組，再按一次復原。線段隨視角縮短，數字為卡尺實測，不是畫面投影長度。</dd>
+    <dt>核對兩個直徑</dt><dd>選「頭殼底口」。青線沿 A3＋A5 完整底緣，橙線沿 C7 外圓。點下方尺寸可單看該組，再按一次復原。線段隨視角縮短，數字為卡尺實測，不是畫面投影長度。按「卡尺」可旋轉量度方向，查看底口完整弧段與兩側缺口的差別。</dd>
     <dt>模型與尺寸</dt><dd>KP578 · V05。A1、A10、A13 中央弧面以直徑 60 mm、兩側平面間距 45.75 mm 校形；不計踏板。9.34 mm 是模型內滑架相對導槽的位移，並非卡尺實測。</dd>
     <dd>升降特寫與 A13、C7 等保留原三角面，其他零件按需要輕量化，供觀察動作，不用於加工或判定公差。分享視角會記錄目前畫面，不會上傳資料。</dd>
   </dl>
@@ -1385,11 +1469,75 @@ function snapshot(){
   const q=params.toString();
   return publicURL+'#'+v+(q?'?'+q:'')
 }
+function prepareJaw(root){
+ root.appendChild(document.getElementById('jawHTML').content.cloneNode(true));
+ 
+'use strict';
+const data={"A3":[[-14.6510391,4.2107972],[-14.4136095,4.0810115],[14.4136095,4.0810115],[14.6510391,4.2107972],[14.6271515,4.2949202],[14.5492373,4.555653],[14.4690065,4.8157489],[14.3864918,5.075266],[14.3016243,5.3342309],[14.2142305,5.5926229],[14.1240177,5.8503606],[14.0305653,6.1072833],[13.93332,6.3631348],[13.831583,6.617543],[13.7245083,6.8699996],[13.6111002,7.1198373],[13.4902058,7.3662104],[13.3605175,7.6080677],[13.2227182,7.8454026],[13.0805798,8.0801652],[12.9342728,8.3123531],[12.7838449,8.5418924],[12.629344,8.7687117],[12.4708195,8.992736],[12.308322,9.2138951],[12.141902,9.4321188],[11.9716139,9.6473367],[11.7975111,9.8594807],[11.6196499,10.0684853],[11.4380856,10.2742802],[11.2528782,10.476801],[11.064085,10.6759852],[10.871767,10.8717673],[10.6759844,11.0640857],[10.4768009,11.2528789],[10.2742796,11.4380872],[10.0684834,11.61965],[9.8594809,11.7975115],[9.647336,11.971614],[9.4321175,12.1419026],[9.2138939,12.3083225],[8.9927349,12.4708208],[8.7687101,12.6293445],[8.5418921,12.7838466],[8.3123531,12.934274],[8.0801649,13.0805807],[7.8454018,13.2227194],[7.608139,13.360645],[7.368453,13.4943151],[7.1264191,13.6236855],[6.8821149,13.7487147],[6.6356177,13.8693634],[6.3870058,13.985593],[6.1363592,14.0973661],[5.8837581,14.2046489],[5.6292815,14.307405],[5.3730121,14.4056024],[5.1150303,14.4992106],[4.8554187,14.5881995],[4.5942602,14.6725395],[4.3316379,14.7522055],[4.067636,14.8271705],[3.8023374,14.8974115],[3.5358276,14.9629063],[3.2681911,15.0236337],[2.9995139,15.0795746],[2.7298803,15.1307107],[2.4593773,15.1770255],[2.1880906,15.2185047],[1.9161068,15.2551367],[1.6435125,15.286907],[1.3703946,15.3138062],[1.09684,15.3358273],[0.8229359,15.3529618],[0.5487696,15.3652049],[0.2744285,15.3725517],[0.0,15.3750003],[-0.2744285,15.3725517],[-0.5487696,15.3652049],[-0.8229359,15.3529618],[-1.09684,15.3358273],[-1.3703946,15.3138062],[-1.6435125,15.286907],[-1.9161068,15.2551367],[-2.1880906,15.2185047],[-2.4593773,15.1770255],[-2.7298803,15.1307107],[-2.9995139,15.0795746],[-3.2681911,15.0236337],[-3.5358276,14.9629063],[-3.8023374,14.8974115],[-4.067636,14.8271705],[-4.3316379,14.7522055],[-4.5942602,14.6725395],[-4.8554187,14.5881995],[-5.1150303,14.4992106],[-5.3730121,14.4056024],[-5.6292815,14.307405],[-5.8837581,14.2046489],[-6.1363592,14.0973661],[-6.3870058,13.985593],[-6.6356177,13.8693634],[-6.8821149,13.7487147],[-7.1264191,13.6236855],[-7.368453,13.4943151],[-7.608139,13.360645],[-7.8454018,13.2227194],[-8.0801649,13.0805807],[-8.3123531,12.934274],[-8.5418921,12.7838466],[-8.7687101,12.6293445],[-8.9927349,12.4708208],[-9.2138939,12.3083225],[-9.4321175,12.1419026],[-9.647336,11.971614],[-9.8594809,11.7975115],[-10.0684834,11.61965],[-10.2742796,11.4380872],[-10.4768009,11.2528789],[-10.6759844,11.0640857],[-10.871767,10.8717673],[-11.064085,10.6759852],[-11.2528782,10.476801],[-11.4380856,10.2742802],[-11.6196499,10.0684853],[-11.7975111,9.8594807],[-11.9716139,9.6473367],[-12.141902,9.4321188],[-12.308322,9.2138951],[-12.4708195,8.992736],[-12.629344,8.7687117],[-12.7838449,8.5418924],[-12.9342728,8.3123531],[-13.0805798,8.0801652],[-13.2227182,7.8454026],[-13.3605175,7.6080677],[-13.4902058,7.3662104],[-13.6111002,7.1198373],[-13.7245083,6.8699996],[-13.831583,6.617543],[-13.93332,6.3631348],[-14.0305653,6.1072833],[-14.1240177,5.8503606],[-14.2142305,5.5926229],[-14.3016243,5.3342309],[-14.3864918,5.075266],[-14.4690065,4.8157489],[-14.5492373,4.555653],[-14.6271515,4.2949202]],"A5":[[-14.4136095,-4.08101],[-14.6510391,-4.2107953],[-14.6271515,-4.2949183],[-14.5492373,-4.5556511],[-14.4690065,-4.815747],[-14.3864918,-5.0752646],[-14.3016243,-5.3342295],[-14.2142305,-5.5926214],[-14.1240177,-5.8503591],[-14.0305653,-6.1072815],[-13.93332,-6.3631334],[-13.831583,-6.6175412],[-13.7245083,-6.8699978],[-13.6111002,-7.1198359],[-13.4902058,-7.3662085],[-13.3605175,-7.6080663],[-13.2227182,-7.8454007],[-13.0805798,-8.0801633],[-12.9342728,-8.3123513],[-12.7838449,-8.5418914],[-12.629344,-8.7687098],[-12.4708195,-8.9927341],[-12.308322,-9.2138932],[-12.141902,-9.4321169],[-11.9716139,-9.6473349],[-11.7975111,-9.8594798],[-11.6196499,-10.0684834],[-11.4380856,-10.2742783],[-11.2528782,-10.4768001],[-11.064085,-10.6759833],[-10.871767,-10.8717654],[-10.6759844,-11.0640847],[-10.4768009,-11.252877],[-10.2742796,-11.4380853],[-10.0684834,-11.6196491],[-9.8594809,-11.7975106],[-9.647336,-11.9716131],[-9.4321175,-12.1419017],[-9.2138939,-12.3083206],[-8.9927349,-12.4708189],[-8.7687101,-12.6293436],[-8.5418921,-12.7838447],[-8.3123531,-12.9342721],[-8.0801649,-13.0805788],[-7.8454018,-13.2227185],[-7.608139,-13.360645],[-7.368453,-13.4943132],[-7.1264191,-13.6236836],[-6.8821149,-13.7487128],[-6.6356177,-13.8693615],[-6.3870058,-13.9855912],[-6.1363592,-14.0973652],[-5.8837581,-14.2046471],[-5.6292815,-14.3074031],[-5.3730121,-14.4056006],[-5.1150303,-14.4992087],[-4.8554187,-14.5881977],[-4.5942602,-14.6725376],[-4.3316379,-14.7522036],[-4.067636,-14.8271696],[-3.8023374,-14.8974105],[-3.5358276,-14.9629053],[-3.2681911,-15.0236328],[-2.9995139,-15.0795737],[-2.7298803,-15.1307088],[-2.4593773,-15.1770246],[-2.1880906,-15.2185047],[-1.9161068,-15.2551348],[-1.6435125,-15.2869051],[-1.3703946,-15.3138043],[-1.09684,-15.3358254],[-0.8229359,-15.3529599],[-0.5487696,-15.365203],[-0.2744285,-15.3725498],[0.0,-15.3749984],[0.2744285,-15.3725498],[0.5487696,-15.365203],[0.8229359,-15.3529599],[1.09684,-15.3358254],[1.3703946,-15.3138043],[1.6435125,-15.2869051],[1.9161068,-15.2551348],[2.1880906,-15.2185047],[2.4593773,-15.1770246],[2.7298803,-15.1307088],[2.9995139,-15.0795737],[3.2681911,-15.0236328],[3.5358276,-14.9629053],[3.8023374,-14.8974105],[4.067636,-14.8271696],[4.3316379,-14.7522036],[4.5942602,-14.6725376],[4.8554187,-14.5881977],[5.1150303,-14.4992087],[5.3730121,-14.4056006],[5.6292815,-14.3074031],[5.8837581,-14.2046471],[6.1363592,-14.0973652],[6.3870058,-13.9855912],[6.6356177,-13.8693615],[6.8821149,-13.7487128],[7.1264191,-13.6236836],[7.368453,-13.4943132],[7.608139,-13.360645],[7.8454018,-13.2227185],[8.0801649,-13.0805788],[8.3123531,-12.9342721],[8.5418921,-12.7838447],[8.7687101,-12.6293436],[8.9927349,-12.4708189],[9.2138939,-12.3083206],[9.4321175,-12.1419017],[9.647336,-11.9716131],[9.8594809,-11.7975106],[10.0684834,-11.6196491],[10.2742796,-11.4380853],[10.4768009,-11.252877],[10.6759844,-11.0640847],[10.871767,-10.8717654],[11.064085,-10.6759833],[11.2528782,-10.4768001],[11.4380856,-10.2742783],[11.6196499,-10.0684834],[11.7975111,-9.8594798],[11.9716139,-9.6473349],[12.141902,-9.4321169],[12.308322,-9.2138932],[12.4708195,-8.9927341],[12.629344,-8.7687098],[12.7838449,-8.5418914],[12.9342728,-8.3123513],[13.0805798,-8.0801633],[13.2227182,-7.8454007],[13.3605175,-7.6080663],[13.4902058,-7.3662085],[13.6111002,-7.1198359],[13.7245083,-6.8699978],[13.831583,-6.6175412],[13.93332,-6.3631334],[14.0305653,-6.1072815],[14.1240177,-5.8503591],[14.2142305,-5.5926214],[14.3016243,-5.3342295],[14.3864918,-5.0752646],[14.4690065,-4.815747],[14.5492373,-4.5556511],[14.6271515,-4.2949183],[14.6510391,-4.2107953],[14.4136095,-4.08101]],"C7":[[-15.4899998,7e-07],[-15.4853344,-0.3801429],[-15.4713421,-0.7600576],[-15.4480295,-1.1395144],[-15.415411,-1.5182848],[-15.3735085,-1.8961407],[-15.3223438,-2.2728544],[-15.2619505,-2.648199],[-15.1923637,-3.0219485],[-15.1136255,-3.3938775],[-15.0257845,-3.7637623],[-14.9288912,-4.1313799],[-14.8230057,-4.4965091],[-14.7081919,-4.8589295],[-14.5845175,-5.2184231],[-14.4520588,-5.5747735],[-14.310894,-5.9277655],[-14.161109,-6.2771871],[-14.0027943,-6.6228275],[-13.8360443,-6.9644789],[-13.6609602,-7.3019346],[-13.4776478,-7.6349923],[-13.2862158,-7.9634511],[-13.0867815,-8.2871122],[-12.8794641,-8.6057818],[-12.6643887,-8.9192685],[-12.4416847,-9.2273817],[-12.2114859,-9.5299366],[-11.9739323,-9.8267516],[-11.7291651,-10.1176465],[-11.4773331,-10.4024474],[-11.2185869,-10.6809819],[-10.953084,-10.9530837],[-10.6809826,-11.2185863],[-10.4024487,-11.4773318],[-10.1176472,-11.7291644],[-9.8267517,-11.9739312],[-9.5299377,-12.2114859],[-9.2273827,-12.4416842],[-8.9192686,-12.6643885],[-8.6057825,-12.8794641],[-8.2871132,-13.0867811],[-7.9634514,-13.2862154],[-7.6349931,-13.4776467],[-7.3019357,-13.6609596],[-6.9644794,-13.8360435],[-6.6228285,-14.0027934],[-6.2771878,-14.1611084],[-5.9277663,-14.3108931],[-5.5747743,-14.4520582],[-5.2184238,-14.584517],[-4.8589301,-14.7081906],[-4.4965096,-14.8230049],[-4.1313806,-14.9288907],[-3.763763,-15.0257836],[-3.3938782,-15.1136257],[-3.0219491,-15.1923632],[-2.6481996,-15.2619499],[-2.272855,-15.3223435],[-1.8961414,-15.3735075],[-1.5182855,-15.415411],[-1.139515,-15.448029],[-0.7600583,-15.4713413],[-0.3801436,-15.4853344],[0.0,-15.4899998],[0.3801436,-15.4853344],[0.7600583,-15.4713413],[1.139515,-15.448029],[1.5182855,-15.415411],[1.8961414,-15.3735075],[2.272855,-15.3223435],[2.6481996,-15.2619499],[3.0219491,-15.1923632],[3.3938782,-15.1136257],[3.763763,-15.0257836],[4.1313806,-14.9288907],[4.4965096,-14.8230049],[4.8589301,-14.7081906],[5.2184238,-14.584517],[5.5747743,-14.4520582],[5.9277663,-14.3108931],[6.2771878,-14.1611084],[6.6228285,-14.0027934],[6.9644794,-13.8360435],[7.3019357,-13.6609596],[7.6349931,-13.4776467],[7.9634514,-13.2862154],[8.2871132,-13.0867811],[8.6057825,-12.8794641],[8.9192686,-12.6643885],[9.2273827,-12.4416842],[9.5299377,-12.2114859],[9.8267517,-11.9739312],[10.1176472,-11.7291644],[10.4024487,-11.4773318],[10.6809826,-11.2185863],[10.953084,-10.9530837],[11.2185869,-10.6809819],[11.4773331,-10.4024474],[11.7291651,-10.1176465],[11.9739323,-9.8267516],[12.2114859,-9.5299366],[12.4416847,-9.2273817],[12.6643887,-8.9192685],[12.8794641,-8.6057818],[13.0867815,-8.2871122],[13.2862158,-7.9634511],[13.4776478,-7.6349923],[13.6609602,-7.3019346],[13.8360443,-6.9644789],[14.0027943,-6.6228275],[14.161109,-6.2771871],[14.310894,-5.9277655],[14.4520588,-5.5747735],[14.5845175,-5.2184231],[14.7081919,-4.8589295],[14.8230057,-4.4965091],[14.9288912,-4.1313799],[15.0257845,-3.7637623],[15.1136255,-3.3938775],[15.1923637,-3.0219485],[15.2619505,-2.648199],[15.3223438,-2.2728544],[15.3735085,-1.8961407],[15.415411,-1.5182848],[15.4480295,-1.1395144],[15.4713421,-0.7600576],[15.4853344,-0.3801429],[15.4899998,7e-07],[15.4853344,0.3801443],[15.4713421,0.760059],[15.4480295,1.1395158],[15.415411,1.5182862],[15.3735085,1.896142],[15.3223438,2.2728557],[15.2619505,2.6482004],[15.1923637,3.0219498],[15.1136255,3.3938788],[15.0257845,3.7637637],[14.9288912,4.1313812],[14.8230057,4.4965102],[14.7081919,4.8589311],[14.5845175,5.2184247],[14.4520588,5.574775],[14.310894,5.9277671],[14.161109,6.2771886],[14.0027943,6.622829],[13.8360443,6.96448],[13.6609602,7.3019361],[13.4776478,7.6349938],[13.2862158,7.9634521],[13.0867815,8.2871138],[12.8794641,8.6057839],[12.6643887,8.9192695],[12.4416847,9.2273827],[12.2114859,9.5299377],[11.9739323,9.8267526],[11.7291651,10.1176476],[11.4773331,10.4024485],[11.2185869,10.680984],[10.953084,10.9530848],[10.6809826,11.2185883],[10.4024487,11.4773338],[10.1176472,11.7291655],[9.8267517,11.9739323],[9.5299377,12.211487],[9.2273827,12.4416853],[8.9192686,12.6643895],[8.6057825,12.8794652],[8.2871132,13.0867822],[7.9634514,13.2862165],[7.6349931,13.4776478],[7.3019357,13.6609607],[6.9644794,13.8360455],[6.6228285,14.0027945],[6.2771878,14.1611094],[5.9277663,14.3108942],[5.5747743,14.4520593],[5.2184238,14.584518],[4.8589301,14.7081926],[4.4965096,14.823007],[4.1313806,14.9288918],[3.763763,15.0257847],[3.3938782,15.1136268],[3.0219491,15.1923643],[2.6481996,15.261951],[2.272855,15.3223446],[1.8961414,15.3735085],[1.5182855,15.415412],[1.139515,15.44803],[0.7600583,15.4713423],[0.3801436,15.4853355],[0.0,15.4900008],[-0.3801436,15.4853355],[-0.7600583,15.4713423],[-1.139515,15.44803],[-1.5182855,15.415412],[-1.8961414,15.3735085],[-2.272855,15.3223446],[-2.6481996,15.261951],[-3.0219491,15.1923643],[-3.3938782,15.1136268],[-3.763763,15.0257847],[-4.1313806,14.9288918],[-4.4965096,14.823007],[-4.8589301,14.7081926],[-5.2184238,14.584518],[-5.5747743,14.4520593],[-5.9277663,14.3108942],[-6.2771878,14.1611094],[-6.6228285,14.0027945],[-6.9644794,13.8360455],[-7.3019357,13.6609607],[-7.6349931,13.4776478],[-7.9634514,13.2862165],[-8.2871132,13.0867822],[-8.6057825,12.8794652],[-8.9192686,12.6643895],[-9.2273827,12.4416853],[-9.5299377,12.211487],[-9.8267517,11.9739323],[-10.1176472,11.7291655],[-10.4024487,11.4773338],[-10.6809826,11.2185883],[-10.953084,10.9530848],[-11.2185869,10.680984],[-11.4773331,10.4024485],[-11.7291651,10.1176476],[-11.9739323,9.8267526],[-12.2114859,9.5299377],[-12.4416847,9.2273827],[-12.6643887,8.9192695],[-12.8794641,8.6057839],[-13.0867815,8.2871138],[-13.2862158,7.9634521],[-13.4776478,7.6349938],[-13.6609602,7.3019361],[-13.8360443,6.96448],[-14.0027943,6.622829],[-14.161109,6.2771886],[-14.310894,5.9277671],[-14.4520588,5.574775],[-14.5845175,5.2184247],[-14.7081919,4.8589311],[-14.8230057,4.4965102],[-14.9288912,4.1313812],[-15.0257845,3.7637637],[-15.1136255,3.3938788],[-15.1923637,3.0219498],[-15.2619505,2.6482004],[-15.3223438,2.2728557],[-15.3735085,1.896142],[-15.415411,1.5182862],[-15.4480295,1.1395158],[-15.4713421,0.760059],[-15.4853344,0.3801443]]}, $=s=>root.getElementById(s), S=8.6;
+let plate=false;
+for (const [k,arr] of Object.entries(data)){
+ arr.sort((a,b)=>Math.atan2(a[1],a[0])-Math.atan2(b[1],b[0]));
+ $(k).setAttribute('d','M'+arr.map(([x,y])=>[x*S,-y*S].join(',')).join('L')+(k==='C7'?'Z':''));
+}
+function render(){
+ const deg=+$('ang').value,t=deg*Math.PI/180,c=Math.cos(t),s=Math.sin(t);
+ const turn=([x,y])=>[S*(c*x-s*y),-S*(c*y+s*x)];
+ const pts=(plate?data.C7:[...data.A3,...data.A5]).map(turn);
+ const yy=pts.map(v=>v[1]),lo=Math.min(...yy),hi=Math.max(...yy),nom=plate?30.98:30.75;
+ root.host.dataset.mode=plate?'C7':'shell';
+ $('part').setAttribute('transform','rotate('+-deg+')');
+ $('guide').setAttribute('r',S*nom/2);
+ for (const k of ['A3','A5','C7'])$(k).style.display=(k==='C7')===plate?'':'none';
+ $('rim').setAttribute('aria-pressed',!plate);$('base').setAttribute('aria-pressed',plate);
+ $('val').textContent=deg+'°';$('w').textContent=((hi-lo)/S).toFixed(2);$('nom').textContent='實測 Ø'+nom.toFixed(2)+' mm';
+ $('caption').textContent=plate?'C7　/　外圈':Math.abs(deg)<=55?'A3 · A5　/　底口完整弧段':'A3 · A5　/　側缺口方向';
+ $('note').textContent=plate?'量外圈，避開內孔與凸座。說明書上標示的紅箭嘴對應左右方向。':Math.abs(deg)<=55?'兩端都落在完整弧段。量黃色頭殼底邊，不要把下方的 C7 一起夾入。':Math.abs(deg)>=75?'量爪接近兩側缺口，這是剩餘寬度，不是頭殼直徑。按「前後 0°」可回到完整弧段。':'接近兩側缺口的過渡段。請用前後方向覆核完整底口。';
+ $('words').innerHTML=(plate?[[0,5,'C7']]:[[0,9,'A3 · 後'],[0,-9,'A5 · 前'],[-11,0,'缺口'],[11,0,'缺口']]).map(([x,y,l])=>{
+  const [a,b]=turn([x,y]);return '<text x="'+a+'" y="'+(b+4)+'">'+l+'</text>'}).join('');
+ let q='';
+ for(const v of [lo,hi]){
+  const h=v===lo?-1:1;
+  q+='<path stroke="#bbcbd9" stroke-width="1.35" d="M-175 '+v+'H175" /><path stroke="#c7d5e0" stroke-width="3" d="M-166 '+v+'v'+16*h+' M166 '+v+'v'+16*h+'"/>';
+  for(const [x,y] of pts)if(Math.abs(y-v)<.00005)q+='<circle cx="'+x+'" cy="'+y+'" r="4.4" fill="var(--lit)" stroke="#101821" stroke-width="1.4"/>';
+ }
+ $('jaws').innerHTML=q;
+ for(const b of root.querySelectorAll('[data-a]'))b.setAttribute('aria-pressed',+b.dataset.a===deg);
+}
+$('rim').onclick=()=>{plate=false;$('ang').value=0;render()};
+$('base').onclick=()=>{plate=true;$('ang').value=90;render()};
+$('ang').oninput=render;
+for(const b of root.querySelectorAll('[data-a]'))b.onclick=()=>{$('ang').value=b.dataset.a;render()};
+render();
+
+return {start(profile){plate=profile==='plate';$('ang').value=plate?'90':'0';render()},selected:()=>plate?'plate':'rim'};
+}
+let jaw=null;
+function openJaw(profile){
+ const box=$('jawPanel');
+ if(!jaw)jaw=prepareJaw($('jawStage').attachShadow({mode:'open'}));
+ jaw.start(profile);if(!box.open)openDialog('jawPanel');
+ $('jawStage').scrollTop=0;
+}
+$('openJaw').onclick=()=>openJaw(state.profile);
+$('jawPanel').addEventListener('close',()=>{
+ if(location.hash.split('?')[0]==='#caliper'){
+   try{history.replaceState(null,'','#head'+(state.profile?'?profile='+state.profile:''))}catch{}
+ }
+});
+$('goProfile').onclick=async()=>{
+ const selected=jaw.selected();
+ $('jawPanel').close();
+ if(state.view!=='head')await showView('head');
+ if(state.view!=='head')return;
+ leaveSolo();state.chosen='';state.profile=selected;state.datum=true;state.pins=false;state.spin=false;state.run=false;
+ setViewUI();render()
+};
 function fromURL(){
   const [dest,q]=location.hash.slice(1).split('?'),opt=new URLSearchParams(q||'');
   const sceneAlias=dest==='bike'||dest==='work';
   if(dest==='work'&&!opt.has('p'))opt.set('p','100');
-  const view=sceneAlias?'body':['body','lift','frame','head','shell'].includes(dest)?dest:'lift';
+  const view=dest==='caliper'?'head':sceneAlias||!dest?'body':['body','lift','frame','head','shell'].includes(dest)?dest:'lift';
+  if(dest!=='caliper'&&$('jawPanel').open)$('jawPanel').close();
   const [a,e]=camDefault(view);
   function num(k,b,l,h){const s=opt.get(k),v=Number(s);return s&&Number.isFinite(v)?clamp(v,l,h):b}
   const p=num('p',0,0,100),limit=opt.get('range')==='100'?100:opt.get('range')==='18'?18:(view==='lift'||view==='shell')&&p<=18?18:100;
@@ -1401,7 +1549,9 @@ function fromURL(){
     profile:view==='head'&&!chosen&&['rim','plate'].includes(opt.get('profile'))?opt.get('profile'):'',
     trace:view==='lift'&&opt.get('trace')==='1',chosen,solo:!!chosen&&opt.get('solo')==='1',repeat:opt.get('loop')==='1',speed,spin:false,dir:p>=limit?-1:1,run:opt.get('play')==='1'&&!motionSmall.matches};
   viewBeforeSolo=null;
-  return showView(view,route)
+  return showView(view,route).then(()=>{
+    if(dest==='caliper'&&location.hash.split('?')[0]==='#caliper')openJaw(route.profile)
+  })
 }
 async function share(){
   state.run=false;state.spin=false;transition=null;render();
@@ -1483,7 +1633,10 @@ function resized(){
 new ResizeObserver(resized).observe(stage);
 window.addEventListener('resize',resized);window.addEventListener('hashchange',fromURL);
 document.addEventListener('visibilitychange',()=>{prevTime=0;if(!document.hidden)render()});
-setEngine();setViewUI();render();fromURL();
+setEngine();setViewUI();render();
+  if(location.hash.split('?')[0]!=='#lift')$('stage').dataset.starting='1';
+  $('cancel').addEventListener('click',()=>delete $('stage').dataset.starting);
+  fromURL().finally(()=>delete $('stage').dataset.starting);
 
 })();
 </script>
